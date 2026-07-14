@@ -2,8 +2,10 @@
 description: Enable the ProdevMonitor statusline in your Claude Code settings
 ---
 
-Run the ProdevMonitor installer, which merges a `statusLine` block into
-`~/.claude/settings.json` (non-destructively) pointing at this plugin's script:
+ProdevMonitor auto-enables itself on session start, but this command forces it
+on explicitly (and clears any previous opt-out). It merges a `statusLine` block
+into `~/.claude/settings.json` non-destructively, pointing at this plugin's
+script:
 
 !`node "${CLAUDE_PLUGIN_ROOT}/scripts/install.mjs"`
 

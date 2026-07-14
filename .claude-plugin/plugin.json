@@ -12,5 +12,6 @@
   "repository": "https://github.com/prodevcom/prodev-monitor",
   "license": "MIT",
   "keywords": ["statusline", "context", "monitor", "rate-limit", "productivity"],
-  "commands": ["./commands/"]
+  "commands": ["./commands/"],
+  "hooks": "./hooks/hooks.json"
 }

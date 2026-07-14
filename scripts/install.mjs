@@ -1,50 +1,40 @@
 #!/usr/bin/env node
 /**
- * ProdevMonitor installer.
+ * ProdevMonitor installer — explicitly enables the statusline.
  *
- * Enables the statusline by merging a `statusLine` block into the user's
- * ~/.claude/settings.json — non-destructively (every other key is kept).
- *
- * It resolves the path to statusline.mjs relative to itself, so it works no
- * matter where the plugin was installed (marketplace dir, cloned repo, etc.).
- * Idempotent: re-running just refreshes the command path.
+ * Writes the statusLine block into ~/.claude/settings.json (non-destructively
+ * for every other key) and clears any prior opt-out, so a later SessionStart
+ * won't undo it. Idempotent: re-running just refreshes the command path.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  STATUSLINE_PATH,
+  SETTINGS_PATH,
+  statusLineConfig,
+  loadSettings,
+  saveSettings,
+  loadState,
+  saveState,
+} from "./config.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const statuslinePath = resolve(here, "..", "statusline.mjs");
-
-const settingsDir = join(homedir(), ".claude");
-const settingsPath = join(settingsDir, "settings.json");
-
-function loadSettings() {
-  if (!existsSync(settingsPath)) return {};
-  try {
-    return JSON.parse(readFileSync(settingsPath, "utf8"));
-  } catch (e) {
-    console.error(
-      `✗ ~/.claude/settings.json exists but is not valid JSON. Fix it and retry.\n  ${e.message}`,
-    );
-    process.exit(1);
-  }
+let settings;
+try {
+  settings = loadSettings();
+} catch (e) {
+  console.error(`✗ ${e.message}\n  Fix the file and re-run.`);
+  process.exit(1);
 }
 
-const settings = loadSettings();
+settings.statusLine = statusLineConfig();
+saveSettings(settings);
 
-settings.statusLine = {
-  type: "command",
-  command: `node ${statuslinePath}`,
-  padding: 1,
-  refreshInterval: 10,
-};
-
-if (!existsSync(settingsDir)) mkdirSync(settingsDir, { recursive: true });
-writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
+// Clear opt-out so the auto-enable hook stays in sync.
+const state = loadState();
+if (state.optedOut) {
+  delete state.optedOut;
+  saveState(state);
+}
 
 console.log("✓ ProdevMonitor statusline enabled.");
-console.log(`  script:   ${statuslinePath}`);
-console.log(`  settings: ${settingsPath}`);
+console.log(`  script:   ${STATUSLINE_PATH}`);
+console.log(`  settings: ${SETTINGS_PATH}`);
 console.log("  Send a message (or restart the session) to see it below the prompt.");

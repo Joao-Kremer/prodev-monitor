@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "prodev",
+  "owner": {
+    "name": "Marcelo Mussi",
+    "url": "https://github.com/prodevcom"
+  },
+  "plugins": [
+    {
+      "name": "prodev-monitor",
+      "source": "./",
+      "description": "Elegant Claude Code statusline: live context gauge, usage-limit renewal countdown, and model."
+    }
+  ]
+}

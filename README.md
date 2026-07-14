@@ -3,49 +3,68 @@
 > Elegant, minimal statusline for [Claude Code](https://claude.com/claude-code). The stuff that actually matters, always in view below your prompt.
 
 ```
-⏻ Opus 4.8   ctx ▰▰▰▱▱ 63%   5h ▰▱▱▱▱ 7% ⟳4h30m   wk ▰▰▰▱▱ 63% ⟳2d4h
+⏻ Opus 4.8   ctx [██████▎   ] 63%   5h 7% ⟳4h30m   wk 63% ⟳2d4h
 ```
 
 ## What it shows
 
-Three compact gauges, all color-coded by fill level:
-
 | Gauge | Meaning |
 | --- | --- |
 | **⏻ Model** | Active model with version (`Opus 4.8`, `Sonnet 5`, …) |
-| **ctx** | Context window usage (tokens) — the "when do I compact?" signal |
+| **ctx** | Context window usage (tokens) — a smooth, sub-cell-precise bar; the "when do I compact?" signal |
 | **5h** | Current 5-hour usage limit, with time until it renews (`⟳4h30m`) |
 | **wk** | Weekly (7-day) usage limit, with time until it renews (`⟳2d4h`) |
 
-Every bar is color-coded so you feel the pressure before you hit the wall:
+The context bar is color-coded so you feel the pressure before you hit the wall:
 
 - 🟢 **green** up to 70%
 - 🟡 **yellow** 70–85%
 - 🔴 **red** above 85%
 
-The `ctx` bar works with both the 200k and the 1M context windows.
+It renders with **sub-cell precision** — using partial block glyphs (`▏▎▍▌▋▊▉█`),
+each of the 10 cells has 8 sub-levels, so the bar moves smoothly at roughly
+every ~1.25% instead of jumping in fat 10% chunks. The exact number sits right
+beside it. Works with both the 200k and the 1M context windows.
 
 ## Why it's clean
 
-Everything comes straight from the JSON Claude Code pipes into the statusline over stdin — `context_window.used_percentage`, `rate_limits.five_hour`, `rate_limits.seven_day`, `model`. **No transcript parsing, no dependencies, no build step.** Pure Node, sub-100ms execution, degrades gracefully on older Claude Code versions and missing fields.
+Everything comes straight from the JSON Claude Code pipes into the statusline
+over stdin — `context_window.used_percentage`, `rate_limits.five_hour`,
+`rate_limits.seven_day`, `model`. **No transcript parsing, no dependencies, no
+build step.** Pure Node, sub-100ms execution, and it degrades gracefully on
+older Claude Code versions and missing fields (values from the session JSON are
+also sanitized before rendering, so nothing can inject escape sequences).
 
 ## Install
-
-### As a plugin (recommended)
 
 ```
 /plugin marketplace add prodevcom/prodev-monitor
 /plugin install prodev-monitor@prodev
-/prodev-monitor:install
 ```
 
-The last step enables the statusline by merging a `statusLine` block into your `~/.claude/settings.json` (non-destructively — every other setting is kept). Send a message or restart the session and it appears below the prompt.
+That's it. ProdevMonitor **auto-enables on the next session start** via a
+`SessionStart` hook that adds a `statusLine` block to your
+`~/.claude/settings.json` — non-destructively, and only if you don't already
+have a statusLine of your own.
 
-To remove it later: `/prodev-monitor:uninstall`.
+> **Why a hook and not the manifest?** Claude Code plugins can't register the
+> main statusLine through their manifest (only `settings.json` can). The hook is
+> the least-friction way to bridge that: install the plugin, the bar appears.
 
-### Manual
+### Manual control
 
-Clone the repo and add this to `~/.claude/settings.json`, pointing `command` at your local `statusline.mjs`:
+| Command | Effect |
+| --- | --- |
+| `/prodev-monitor:install` | Force-enable now, clear any opt-out |
+| `/prodev-monitor:uninstall` | Remove the statusline and opt out of auto-enable |
+
+Opting out is remembered (`~/.claude/.prodev-monitor.json`), so the hook won't
+bring it back until you install again.
+
+### Fully manual (no plugin)
+
+Clone the repo and add this to `~/.claude/settings.json`, pointing `command` at
+your local `statusline.mjs`:
 
 ```json
 {
@@ -62,20 +81,40 @@ Clone the repo and add this to `~/.claude/settings.json`, pointing `command` at 
 
 ## Notes
 
-- The **5h** and **wk** gauges only appear on **Pro/Max** sessions — Claude Code exposes `rate_limits` after the first reply. Elsewhere they hide silently and only `ctx` shows.
-- On older Claude Code builds without `context_window` in stdin, the gauge falls back to the coarse `exceeds_200k_tokens` flag.
-- Colors use 24-bit truecolor ANSI. Modern terminals (iTerm2, Warp, VS Code) render them natively.
+- The **5h** and **wk** gauges only appear on **Pro/Max** sessions — Claude Code
+  exposes `rate_limits` after the first reply. Elsewhere they hide silently and
+  only `ctx` shows.
+- On older Claude Code builds without `context_window` in stdin, the gauge falls
+  back to the coarse `exceeds_200k_tokens` flag.
+- Colors use 24-bit truecolor ANSI. Modern terminals (iTerm2, Warp, VS Code)
+  render them natively.
 
 ## Customize
 
-It's all in [`statusline.mjs`](./statusline.mjs):
+Rendering lives in [`lib/statusline.mjs`](./lib/statusline.mjs):
 
 | Want to change… | Look at |
 | --- | --- |
-| Colors / palette | the `C` object at the top |
+| Colors / palette | the `C` object and `TRACK_RGB` |
 | Bar width | the `width` param in `bar()` |
-| Color thresholds | `usageColor()` |
+| Color thresholds | `levelColor()` |
 | Which blocks show | `build()` |
+
+## Development
+
+```
+npm test              # run the full suite (Node's built-in test runner)
+npm run test:coverage # with coverage
+```
+
+- **`lib/statusline.mjs`** — pure, side-effect-free rendering functions
+- **`statusline.mjs`** — thin stdin→stdout entry point
+- **`scripts/`** — installer, uninstaller, and the auto-enable hook (shared
+  logic in `scripts/config.mjs`)
+- **`test/`** — unit tests for rendering + integration tests that exercise the
+  install/uninstall/hook flow against an isolated temp `HOME`
+
+No dependencies. Requires **Node.js 18+**. CI runs the suite on Node 18/20/22.
 
 ## Requirements
 

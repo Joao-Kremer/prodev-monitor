@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "prodev",
+  "description": "Prodev's Claude Code plugins — starting with ProdevMonitor, an elegant session statusline.",
   "owner": {
     "name": "Marcelo Mussi",
     "url": "https://github.com/prodevcom"

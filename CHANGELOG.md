@@ -4,6 +4,23 @@ All notable changes to ProdevMonitor are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-07-15
+
+### Fixed
+
+- **`/install` was still blocked in auto mode.** The 1.0.1 rewrite discovered the
+  plugin path with `` !`echo "$CLAUDE_PLUGIN_ROOT"` ``, but Claude Code blocks any
+  shell variable expansion (`simple_expansion`) inside a slash command's bash
+  block, and `${CLAUDE_PLUGIN_ROOT}` does not expand in command markdown at all.
+  The command now discovers `statusline.mjs` with the **Glob** tool — no bash, no
+  variable expansion, no plugin-code execution — and edits `settings.json`
+  directly, so it works in auto mode with no permission prompt.
+
+### Changed
+
+- Added a `description` to the marketplace manifest (resolves a validation
+  warning and helps users understand the marketplace at a glance).
+
 ## [1.0.1] - 2026-07-15
 
 ### Fixed
@@ -41,5 +58,6 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 - Full test suite (rendering unit tests + install/uninstall/hook integration
   tests) on Node's built-in runner. CI on Node 18/20/22.
 
+[1.0.2]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.2
 [1.0.1]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.1
 [1.0.0]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.0

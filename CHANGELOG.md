@@ -4,6 +4,17 @@ All notable changes to ProdevMonitor are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-07-15
+
+### Fixed
+
+- **Plugin failed to load with "Duplicate hooks file detected".** The manifest
+  declared `"hooks": "./hooks/hooks.json"`, but Claude Code already auto-loads the
+  standard `hooks/hooks.json` — so it loaded twice and the plugin errored on load
+  (`/reload-plugins` reported "1 error during load"). Removed the redundant
+  manifest entry; `manifest.hooks` should only reference *additional* hook files.
+  Added a manifest regression test to prevent this recurring.
+
 ## [1.0.3] - 2026-07-15
 
 ### Fixed
@@ -71,6 +82,7 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 - Full test suite (rendering unit tests + install/uninstall/hook integration
   tests) on Node's built-in runner. CI on Node 18/20/22.
 
+[1.0.4]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.4
 [1.0.3]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.3
 [1.0.2]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.2
 [1.0.1]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.1

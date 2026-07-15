@@ -42,10 +42,11 @@ also sanitized before rendering, so nothing can inject escape sequences).
 /plugin install prodev-monitor@prodev
 ```
 
-That's it. ProdevMonitor **auto-enables on the next session start** via a
-`SessionStart` hook that adds a `statusLine` block to your
+That's it. A `SessionStart` hook adds a `statusLine` block to your
 `~/.claude/settings.json` — non-destructively, and only if you don't already
-have a statusLine of your own.
+have a statusLine of your own. The bar shows up **right after your next reply**
+(the statusLine refreshes on each assistant message — no restart needed; if it
+doesn't appear, `Shift+Tab` forces a refresh).
 
 > **Why a hook and not the manifest?** Claude Code plugins can't register the
 > main statusLine through their manifest (only `settings.json` can). The hook is

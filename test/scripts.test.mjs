@@ -75,6 +75,17 @@ test("hook fails silently on broken settings.json (never throws)", () => {
   assert.equal(readFileSync(settingsPath(), "utf8"), "{ not valid json");
 });
 
+test("hook announces once on first install, then stays silent", () => {
+  writeSettings({});
+  const first = run("ensure-statusline.mjs"); // fresh install → should announce
+  assert.match(first, /SessionStart/);
+  assert.match(first, /next reply/i);
+  assert.equal(JSON.parse(readFileSync(statePath(), "utf8")).announced, true);
+
+  const second = run("ensure-statusline.mjs"); // already announced → silent
+  assert.equal(second.trim(), "");
+});
+
 // ---------------------------------------------------------------------------
 test("uninstall removes our statusline and records opt-out", () => {
   writeSettings({ language: "pt", statusLine: { type: "command", command: `node "/x/prodev-monitor/statusline.mjs"` } });

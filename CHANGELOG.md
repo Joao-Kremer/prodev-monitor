@@ -4,6 +4,21 @@ All notable changes to ProdevMonitor are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-07-15
+
+### Fixed
+
+- **`/install` and `/uninstall` failed in auto-accept mode.** The commands ran
+  the plugin's `node` scripts inline (`` !`node scripts/install.mjs` ``), which
+  the auto-mode permission classifier blocks as untrusted third-party code — so
+  every user in auto mode hit an error. The commands now merge/remove the
+  `statusLine` block by editing `~/.claude/settings.json` directly, with no
+  plugin-code execution, so they work in auto mode without a security prompt.
+- **Statusline appeared to "not install".** After the `SessionStart` hook writes
+  the `statusLine`, it renders on the next assistant reply — no restart needed —
+  but nothing told the user that. The hook now emits a one-time notice on first
+  install explaining the bar shows up after the next message (or `Shift+Tab`).
+
 ## [1.0.0] - 2026-07-14
 
 ### Added
@@ -26,4 +41,5 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 - Full test suite (rendering unit tests + install/uninstall/hook integration
   tests) on Node's built-in runner. CI on Node 18/20/22.
 
+[1.0.1]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.1
 [1.0.0]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.0

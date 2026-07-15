@@ -26,10 +26,17 @@ Steps:
    - If nothing matches, tell the user the plugin isn't installed yet (run
      `/plugin install prodev-monitor@prodev` first) and stop.
    Call the resolved absolute path `PLUGIN_STATUSLINE`.
-2. Read `~/.claude/settings.json`. If it does not exist, treat it as `{}`. If it
+2. Derive the active Claude **config dir** from that path — it is the segment
+   before `/plugins/`. E.g. for
+   `/Users/x/.claude-work/plugins/cache/prodev/prodev-monitor/1.0.3/statusline.mjs`
+   the config dir is `/Users/x/.claude-work`. Call it `CONFIG_DIR`. This matters:
+   the user may run Claude with `CLAUDE_CONFIG_DIR` pointing at `~/.claude-work`
+   (or anything), and the statusLine must go in the settings file that session
+   actually reads — never assume `~/.claude`.
+3. Read `CONFIG_DIR/settings.json`. If it does not exist, treat it as `{}`. If it
    exists but is not valid JSON, STOP and help the user fix it — never overwrite
    a broken-but-real config.
-3. Non-destructively set the `statusLine` key (preserve every other key exactly):
+4. Non-destructively set the `statusLine` key (preserve every other key exactly):
    ```json
    "statusLine": {
      "type": "command",
@@ -39,10 +46,10 @@ Steps:
    }
    ```
    Replace `PLUGIN_STATUSLINE` with the real absolute path from step 1.
-4. Read `~/.claude/.prodev-monitor.json` (treat as `{}` if absent) and, if it has
+5. Read `CONFIG_DIR/.prodev-monitor.json` (treat as `{}` if absent) and, if it has
    `"optedOut": true`, remove that key and save — otherwise the SessionStart hook
    would keep the opt-out. Leave the file untouched if there was no opt-out.
-5. Tell the user the statusline is enabled and will appear **below the prompt
+6. Tell the user the statusline is enabled and will appear **below the prompt
    after your next reply** — the statusLine refreshes on each assistant message,
    so no restart is needed. If it doesn't show immediately, pressing `Shift+Tab`
    (toggle permission mode) forces a refresh.

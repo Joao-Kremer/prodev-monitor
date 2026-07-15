@@ -11,12 +11,14 @@ const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts");
 let home;
 
 // Run a plugin script with HOME pointed at an isolated temp dir, so the real
-// ~/.claude is never touched by these tests.
-function run(script) {
-  return execFileSync("node", [join(SCRIPTS, script)], {
-    env: { ...process.env, HOME: home },
-    encoding: "utf8",
-  });
+// ~/.claude is never touched by these tests. CLAUDE_CONFIG_DIR is stripped by
+// default (so it can't leak in from the runner's environment); pass it back via
+// extraEnv to exercise the config-dir-relocation path.
+function run(script, extraEnv = {}) {
+  const env = { ...process.env, HOME: home };
+  delete env.CLAUDE_CONFIG_DIR;
+  Object.assign(env, extraEnv);
+  return execFileSync("node", [join(SCRIPTS, script)], { env, encoding: "utf8" });
 }
 
 const settingsPath = () => join(home, ".claude", "settings.json");
@@ -73,6 +75,21 @@ test("hook fails silently on broken settings.json (never throws)", () => {
   assert.doesNotThrow(() => run("ensure-statusline.mjs"));
   // The broken file is left as-is, not clobbered.
   assert.equal(readFileSync(settingsPath(), "utf8"), "{ not valid json");
+});
+
+test("hook honors CLAUDE_CONFIG_DIR — writes to the relocated config dir, not ~/.claude", () => {
+  const cfg = join(home, ".claude-work");
+  mkdirSync(cfg, { recursive: true });
+  writeFileSync(join(cfg, "settings.json"), JSON.stringify({ language: "pt" }));
+
+  run("ensure-statusline.mjs", { CLAUDE_CONFIG_DIR: cfg });
+
+  // statusLine landed in the CONFIG_DIR the session actually reads…
+  const s = JSON.parse(readFileSync(join(cfg, "settings.json"), "utf8"));
+  assert.match(s.statusLine.command, /statusline\.mjs/);
+  assert.equal(s.language, "pt"); // untouched
+  // …and NOT in ~/.claude (the old hardcoded default).
+  assert.equal(existsSync(join(home, ".claude", "settings.json")), false);
 });
 
 test("hook announces once on first install, then stays silent", () => {

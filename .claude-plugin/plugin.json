@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "prodev-monitor",
   "displayName": "ProdevMonitor",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Elegant statusline for Claude Code: live context gauge, usage-limit renewal countdown, and model — always in view below the prompt.",
   "author": {
     "name": "Marcelo Mussi",

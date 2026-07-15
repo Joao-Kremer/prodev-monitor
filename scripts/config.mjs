@@ -15,8 +15,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** Absolute path to this plugin's statusline entry point. */
 export const STATUSLINE_PATH = resolve(here, "..", "statusline.mjs");
 
-/** ~/.claude paths. */
-export const CLAUDE_DIR = join(homedir(), ".claude");
+/**
+ * Claude config dir. Respects CLAUDE_CONFIG_DIR (how Claude Code relocates its
+ * config, e.g. ~/.claude-work) and only falls back to ~/.claude when it's unset.
+ * Hardcoding ~/.claude here would make the hook write the statusLine into a dir
+ * the running session never reads — so the bar would silently never appear.
+ */
+export const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR
+  ? resolve(process.env.CLAUDE_CONFIG_DIR)
+  : join(homedir(), ".claude");
 export const SETTINGS_PATH = join(CLAUDE_DIR, "settings.json");
 export const STATE_PATH = join(CLAUDE_DIR, ".prodev-monitor.json");
 

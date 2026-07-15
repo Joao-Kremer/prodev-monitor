@@ -4,6 +4,19 @@ All notable changes to ProdevMonitor are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-07-15
+
+### Fixed
+
+- **Statusline never appeared when Claude Code ran with a relocated config dir.**
+  `config.mjs` hardcoded `~/.claude`, so on any session started with
+  `CLAUDE_CONFIG_DIR` pointing elsewhere (e.g. `~/.claude-work`) the SessionStart
+  hook wrote the `statusLine` into a directory that session never reads — the bar
+  silently never showed up. The hook (and the `/install` + `/uninstall` commands)
+  now resolve the config dir from `CLAUDE_CONFIG_DIR`, falling back to `~/.claude`
+  only when it's unset. The plugin now works independently in every config dir,
+  and can be installed in more than one.
+
 ## [1.0.2] - 2026-07-15
 
 ### Fixed
@@ -58,6 +71,7 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 - Full test suite (rendering unit tests + install/uninstall/hook integration
   tests) on Node's built-in runner. CI on Node 18/20/22.
 
+[1.0.3]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.3
 [1.0.2]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.2
 [1.0.1]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.1
 [1.0.0]: https://github.com/prodevcom/prodev-monitor/releases/tag/v1.0.0

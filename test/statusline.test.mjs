@@ -188,6 +188,35 @@ test("build renders model + context + both limits", () => {
   assert.match(line, /wk 63% ⟳2d4h/);
 });
 
+test("build appends model usage windows after the stdin limits", () => {
+  const now = 1_000_000;
+  const line = stripAnsi(
+    build(
+      {
+        model: { id: "claude-fable-5", display_name: "Fable 5" },
+        context_window: { used_percentage: 40, context_window_size: 1_000_000 },
+        rate_limits: {
+          five_hour: { used_percentage: 61, resets_at: now + 3600 },
+          seven_day: { used_percentage: 25, resets_at: now + 2 * 86400 },
+        },
+      },
+      now,
+      [
+        { label: "fable", pct: 3, resetsAt: now + 2 * 86400 },
+        { label: "opus", pct: 12, resetsAt: null },
+      ],
+    ),
+  );
+  assert.match(line, /wk 25% ⟳2d0h {3}fable 3% ⟳2d0h {3}opus 12%$/);
+});
+
+test("build ignores an empty or invalid usage windows argument", () => {
+  for (const windows of [undefined, null, [], "bad", [{ label: "x" }]]) {
+    const line = stripAnsi(build({ model: { display_name: "Fable 5" } }, 0, windows));
+    assert.equal(line, "⏻ Fable 5");
+  }
+});
+
 test("build degrades to just model + ctx without rate limits", () => {
   const line = stripAnsi(
     build({

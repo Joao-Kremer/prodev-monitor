@@ -3,17 +3,18 @@
 > Elegant, minimal statusline for [Claude Code](https://claude.com/claude-code). The stuff that actually matters, always in view below your prompt.
 
 ```
-⏻ Opus 4.8   ctx [██████▎   ] 63%   5h 7% ⟳4h30m   wk 63% ⟳2d4h
+⏻ Fable 5   ctx [██████▎   ] 63%   5h 7% ⟳4h30m   wk 63% ⟳2d4h   fable 8% ⟳2d4h
 ```
 
 ## What it shows
 
 | Gauge | Meaning |
 | --- | --- |
-| **⏻ Model** | Active model with version (`Opus 4.8`, `Sonnet 5`, …) |
+| **⏻ Model** | Active model with version (`Fable 5`, `Opus 4.8`, …) |
 | **ctx** | Context window usage (tokens) — a smooth, sub-cell-precise bar; the "when do I compact?" signal |
 | **5h** | Current 5-hour usage limit, with time until it renews (`⟳4h30m`) |
-| **wk** | Weekly (7-day) usage limit, with time until it renews (`⟳2d4h`) |
+| **wk** | Weekly (7-day) usage limit across **all models**, with time until it renews (`⟳2d4h`) |
+| **fable / opus / …** | Model-specific weekly limits — the same per-model counters `/usage` shows |
 
 The context bar is color-coded so you feel the pressure before you hit the wall:
 
@@ -28,12 +29,22 @@ beside it. Works with both the 200k and the 1M context windows.
 
 ## Why it's clean
 
-Everything comes straight from the JSON Claude Code pipes into the statusline
-over stdin — `context_window.used_percentage`, `rate_limits.five_hour`,
+Almost everything comes straight from the JSON Claude Code pipes into the
+statusline over stdin — `context_window.used_percentage`, `rate_limits.five_hour`,
 `rate_limits.seven_day`, `model`. **No transcript parsing, no dependencies, no
 build step.** Pure Node, sub-100ms execution, and it degrades gracefully on
 older Claude Code versions and missing fields (values from the session JSON are
 also sanitized before rendering, so nothing can inject escape sequences).
+
+The one exception is the **per-model weekly counters** (`fable`, `opus`, …),
+which stdin doesn't carry: a detached background fetcher
+(`scripts/fetch-usage.mjs`) reads them from Anthropic's OAuth usage endpoint —
+the same source `/usage` uses — and caches the result in
+`~/.claude/.prodev-monitor.usage.json` (owner-only, usage percentages only;
+the OAuth token never leaves the fetcher process). Rendering never waits on the
+network: the line always draws from the cache, refreshed at most once a minute
+(with a longer back-off after failures). Without credentials or offline, these
+blocks simply hide.
 
 ## Install
 
@@ -109,9 +120,10 @@ npm run test:coverage # with coverage
 ```
 
 - **`lib/statusline.mjs`** — pure, side-effect-free rendering functions
+- **`lib/usage.mjs`** — pure parsing/staleness helpers for the usage cache
 - **`statusline.mjs`** — thin stdin→stdout entry point
-- **`scripts/`** — installer, uninstaller, and the auto-enable hook (shared
-  logic in `scripts/config.mjs`)
+- **`scripts/`** — installer, uninstaller, the auto-enable hook (shared logic
+  in `scripts/config.mjs`), and the background usage fetcher
 - **`test/`** — unit tests for rendering + integration tests that exercise the
   install/uninstall/hook flow against an isolated temp `HOME`
 

@@ -26,6 +26,8 @@ export const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR
   : join(homedir(), ".claude");
 export const SETTINGS_PATH = join(CLAUDE_DIR, "settings.json");
 export const STATE_PATH = join(CLAUDE_DIR, ".prodev-monitor.json");
+export const USAGE_CACHE_PATH = join(CLAUDE_DIR, ".prodev-monitor.usage.json");
+export const CREDENTIALS_PATH = join(CLAUDE_DIR, ".credentials.json");
 
 // --- pure helpers ----------------------------------------------------------
 
